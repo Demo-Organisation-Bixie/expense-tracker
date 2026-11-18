@@ -31,11 +31,11 @@ Both apps use a **localStorage-based mock authentication** system — no real Fi
 
 ## Prerequisites
 
-| Requirement | Version | Check |
-|-------------|---------|-------|
-| Node.js | 18+ | `node -v` |
-| npm | 8+ | `npm -v` |
-| Angular CLI | 21+ | `npx ng version` |
+| Requirement | Version | Check            |
+| ----------- | ------- | ---------------- |
+| Node.js     | 18+     | `node -v`        |
+| npm         | 8+      | `npm -v`         |
+| Angular CLI | 21+     | `npx ng version` |
 
 ## Quick Start: Side-by-Side Development
 
@@ -105,33 +105,27 @@ See [modern-shell/README.md](modern-shell/README.md) for React-specific details.
 
 ### Step 5: Verify Both Apps Are Running
 
-| App | URL | Expected |
-|-----|-----|----------|
+| App     | URL                   | Expected                                 |
+| ------- | --------------------- | ---------------------------------------- |
 | Angular | http://localhost:4201 | Login page loads with Material Design UI |
-| React | http://localhost:5173 | Login page loads with MUI-based UI |
+| React   | http://localhost:5173 | Login page loads with MUI-based UI       |
 
 Both apps share the same localStorage-based mock auth — logging in on either app uses the same local credentials.
 
 ## Running Parity Tests
 
-With both apps running:
+With both apps running, run the Playwright visual parity tests:
 
 ```bash
 npx playwright test --config=tests/parity/playwright.config.ts
 ```
 
-The parity tests expect:
-- Angular at `http://localhost:4200` (override with `ANGULAR_URL` env var)
+By default, the tests expect:
+
+- Angular at `http://localhost:4201` (override with `ANGULAR_URL` env var)
 - React at `http://localhost:5173` (override with `REACT_URL` env var)
 
-To match the test defaults, start Angular on port 4200 instead:
-
-```bash
-# For parity tests specifically:
-ng serve --port 4200
-```
-
-Or override the test URLs:
+To use different ports, override the test URLs:
 
 ```bash
 ANGULAR_URL=http://localhost:4201 REACT_URL=http://localhost:5173 \
@@ -153,24 +147,24 @@ expense-tracker/
 
 ## Available Scripts (Root)
 
-| Command | Description |
-|---------|-------------|
-| `npm start` | Start Angular dev server (port 4200) |
-| `ng serve --port 4201` | Start Angular on alternate port |
-| `npm run build` | Production build (Angular) |
-| `npm test` | Run Angular unit tests (Karma) |
-| `npm run test:parity` | Run Playwright parity tests |
-| `npm run lint` | Lint Angular source |
+| Command                | Description                          |
+| ---------------------- | ------------------------------------ |
+| `npm start`            | Start Angular dev server (port 4200) |
+| `ng serve --port 4201` | Start Angular on alternate port      |
+| `npm run build`        | Production build (Angular)           |
+| `npm test`             | Run Angular unit tests (Karma)       |
+| `npm run test:parity`  | Run Playwright parity tests          |
+| `npm run lint`         | Lint Angular source                  |
 
 ## Technologies
 
-| Layer | Angular (src/) | React (modern-shell/) |
-|-------|---------------|----------------------|
-| Framework | Angular 21 | React 18 + Vite |
-| UI Library | Angular Material (MD3) | MUI 9 |
-| State | RxJS + Services | React Query + Context |
-| Auth | Mock (localStorage) | Mock (localStorage) |
-| Testing | Karma/Jasmine | Vitest + Testing Library |
+| Layer      | Angular (src/)         | React (modern-shell/)    |
+| ---------- | ---------------------- | ------------------------ |
+| Framework  | Angular 21             | React 18 + Vite          |
+| UI Library | Angular Material (MD3) | MUI 9                    |
+| State      | RxJS + Services        | React Query + Context    |
+| Auth       | Mock (localStorage)    | Mock (localStorage)      |
+| Testing    | Karma/Jasmine          | Vitest + Testing Library |
 
 ## Troubleshooting
 
