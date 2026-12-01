@@ -1,11 +1,12 @@
 import { TestBed, inject } from '@angular/core/testing';
 
+import { testProviders } from '@testing/test-providers';
 import { DatabaseService } from './database.service';
 
 describe('DatabaseService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [DatabaseService],
+      providers: [DatabaseService, ...testProviders],
     });
   });
 

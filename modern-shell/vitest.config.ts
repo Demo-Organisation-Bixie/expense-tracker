@@ -20,8 +20,16 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     coverage: {
       provider: 'v8',
+      reporter: ['text', 'text-summary', 'json-summary', 'lcov', 'html'],
+      reportsDirectory: './coverage',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.d.ts', 'src/__tests__/setup.ts', 'src/vite-env.d.ts'],
+      exclude: [
+        'src/**/*.d.ts',
+        'src/__tests__/setup.ts',
+        'src/vite-env.d.ts',
+        'src/**/*.{test,spec}.{ts,tsx}',
+        'src/**/__tests__/**',
+      ],
     },
   },
 });

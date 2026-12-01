@@ -15,7 +15,12 @@ function formatDate(date: Date | string | null | undefined): string {
   if (typeof date === 'string') {
     const parsed = new Date(date);
     if (!isNaN(parsed.getTime())) {
-      return formatDateValue(parsed);
+      // ISO calendar dates (e.g. `2024-01-05` or `2024-07-04T15:30:00Z`) are
+      // anchored to UTC, so format the UTC calendar date to keep the output
+      // independent of the machine's local timezone. Non-ISO strings fall back
+      // to local formatting via the Date branch below.
+      const isIsoDate = /^\d{4}-\d{2}-\d{2}/.test(date.trim());
+      return formatDateValue(parsed, isIsoDate ? 'UTC' : undefined);
     }
     return date;
   }
@@ -23,11 +28,14 @@ function formatDate(date: Date | string | null | undefined): string {
   return formatDateValue(date);
 }
 
-function formatDateValue(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const year = date.getFullYear();
-  return `${month}-${day}-${year}`;
+function formatDateValue(date: Date, timeZone?: string): string {
+  const opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
+  if (timeZone) {
+    opts.timeZone = timeZone;
+  }
+  const parts = new Intl.DateTimeFormat('en-US', opts).formatToParts(date);
+  const get = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('month')}-${get('day')}-${get('year')}`;
 }
 
 function formatAmount(amount: number | string | null | undefined): string {

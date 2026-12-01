@@ -1,18 +1,18 @@
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { testProviders } from '@testing/test-providers';
 import { NumberCardsComponent } from './number-cards.component';
 
 describe('NumberCardsComponent', () => {
   let component: NumberCardsComponent;
   let fixture: ComponentFixture<NumberCardsComponent>;
 
-  beforeEach(fakeAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [NumberCardsComponent],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [NumberCardsComponent],
+      providers: [...testProviders],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(NumberCardsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

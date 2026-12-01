@@ -10,6 +10,7 @@ describe('useCsvExport', () => {
   let clickSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     createObjectURLMock = vi.fn(() => 'blob:http://localhost/fake-url');
     revokeObjectURLMock = vi.fn();
     clickSpy = vi.fn();
