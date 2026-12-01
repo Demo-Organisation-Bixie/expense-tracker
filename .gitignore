@@ -51,3 +51,7 @@ tests/parity/playwright-report/
 tests/parity/blob-report/
 tests/parity/html-report/
 tests/parity/snapshots/
+
+# Coverage output
+/coverage-report.md
+modern-shell/coverage/

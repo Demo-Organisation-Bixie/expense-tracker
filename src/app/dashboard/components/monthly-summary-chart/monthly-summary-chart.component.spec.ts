@@ -1,20 +1,23 @@
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { testProviders } from '@testing/test-providers';
 import { MonthlySummaryChartComponent } from './monthly-summary-chart.component';
 
 describe('MonthlySummaryChartComponent', () => {
   let component: MonthlySummaryChartComponent;
   let fixture: ComponentFixture<MonthlySummaryChartComponent>;
 
-  beforeEach(fakeAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [MonthlySummaryChartComponent],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MonthlySummaryChartComponent],
+      providers: [...testProviders],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(MonthlySummaryChartComponent);
     component = fixture.componentInstance;
+    component.data = [];
+    component.date = new Date();
+    component.categories = [];
     fixture.detectChanges();
   });
 

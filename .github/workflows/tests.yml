@@ -1,0 +1,211 @@
+name: Tests & Coverage
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+# Needed so the coverage-report job can post the percentage summary back onto
+# the pull request.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Angular (legacy) unit tests - Karma + Jasmine, run headless.
+  # ---------------------------------------------------------------------------
+  angular-unit:
+    name: Angular unit tests (Karma)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # The committed lockfile predates npm 11 and resolves an AngularFire peer
+      # range that npm treats as a hard conflict; --legacy-peer-deps keeps the
+      # resolved tree intact. --no-audit/--no-fund just trim the noise.
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Run Angular unit tests with coverage
+        run: |
+          COVERAGE=1 npx ng test \
+            --no-watch \
+            --code-coverage \
+            --browsers=ChromeHeadless
+
+      - name: Upload Angular coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-angular
+          path: coverage/expense-tracker/
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # React shell unit tests - Vitest + Testing Library, jsdom environment.
+  # ---------------------------------------------------------------------------
+  react-unit:
+    name: React shell unit tests (Vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modern-shell
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: modern-shell/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run React unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload React coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-react
+          path: modern-shell/coverage/
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # Integration / cross-app parity tests - Playwright drives both apps running
+  # side by side.
+  #
+  # NOTE: this suite is pre-existing red in the repository (the visual baselines
+  # were never committed and the cross-app tests assume the React shell has been
+  # fully migrated off the legacy iframe bridge). It is wired up and runs on
+  # every PR so its status is visible, but it does not gate the PR until those
+  # baselines/assertions are reconciled.
+  # ---------------------------------------------------------------------------
+  integration:
+    name: Integration & parity tests (Playwright)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install root dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Install React shell dependencies
+        working-directory: modern-shell
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Start both apps
+        run: |
+          npx ng serve --port 4200 > /tmp/angular-serve.log 2>&1 &
+          ( cd modern-shell && npx vite --port 5173 --strictPort > /tmp/react-serve.log 2>&1 ) &
+
+          for i in $(seq 1 60); do
+            angular=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4200 || true)
+            react=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5173 || true)
+            if [ "$angular" = "200" ] && [ "$react" = "200" ]; then
+              echo "Both apps are up."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Timed out waiting for the dev servers to start"
+          cat /tmp/angular-serve.log
+          cat /tmp/react-serve.log
+          exit 1
+
+      - name: Run integration & parity tests
+        run: npx playwright test --config=tests/parity/playwright.config.ts
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            tests/parity/html-report/
+            tests/parity/test-results/
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # Aggregated coverage percentage report. Consumes the two unit-test coverage
+  # artifacts and renders a single Markdown summary.
+  # ---------------------------------------------------------------------------
+  coverage-report:
+    name: Coverage report
+    runs-on: ubuntu-latest
+    needs: [angular-unit, react-unit]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download Angular coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-angular
+          path: coverage/expense-tracker/
+
+      - name: Download React coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-react
+          path: modern-shell/coverage/
+
+      - name: Generate coverage summary
+        id: coverage
+        run: node scripts/coverage-report.mjs
+
+      - name: Comment coverage on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const body = fs.readFileSync(path.join(process.cwd(), 'coverage-report.md'), 'utf8');
+            const marker = '<!-- coverage-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner, repo, issue_number,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+
+            const payload = `${marker}\n${body}`;
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: existing.id, body: payload,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number, body: payload,
+              });
+            }
