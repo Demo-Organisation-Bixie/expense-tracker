@@ -1,18 +1,18 @@
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { testProviders } from '@testing/test-providers';
 import { LogExpenseComponent } from './log-expense.component';
 
 describe('LogExpenseComponent', () => {
   let component: LogExpenseComponent;
   let fixture: ComponentFixture<LogExpenseComponent>;
 
-  beforeEach(fakeAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [LogExpenseComponent],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LogExpenseComponent],
+      providers: [...testProviders],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(LogExpenseComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

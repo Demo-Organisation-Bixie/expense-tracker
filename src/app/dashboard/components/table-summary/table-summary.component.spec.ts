@@ -1,18 +1,18 @@
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { testProviders } from '@testing/test-providers';
 import { TableSummaryComponent } from './table-summary.component';
 
 describe('TableSummaryComponent', () => {
   let component: TableSummaryComponent;
   let fixture: ComponentFixture<TableSummaryComponent>;
 
-  beforeEach(fakeAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [TableSummaryComponent],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TableSummaryComponent],
+      providers: [...testProviders],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TableSummaryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

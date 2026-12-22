@@ -21,7 +21,8 @@
     "baseUrl": "./src",
     "paths": {
       "@core/*": ["app/core/*"],
-      "@shared/*": ["app/shared/*"]
+      "@shared/*": ["app/shared/*"],
+      "@testing/*": ["testing/*"]
     }
   },
   "angularCompilerOptions": {

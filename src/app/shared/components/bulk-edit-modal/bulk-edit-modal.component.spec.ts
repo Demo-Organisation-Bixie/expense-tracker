@@ -1,14 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
+import { testProviders } from '@testing/test-providers';
+import { BulkEditDialogData } from '../../../dashboard/interfaces/bulk-edit-dialog-data';
 import { BulkEditModalComponent } from './bulk-edit-modal.component';
 
 describe('BulkEditModalComponent', () => {
   let component: BulkEditModalComponent;
   let fixture: ComponentFixture<BulkEditModalComponent>;
 
+  const dialogData: BulkEditDialogData = {
+    title: 'Bulk Edit',
+    expenses: [],
+    confirmButtonText: 'Save',
+    cancelButtonText: 'Cancel',
+    editType: 'category',
+    previewOnly: true,
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BulkEditModalComponent],
+      providers: [...testProviders, { provide: MAT_DIALOG_DATA, useValue: dialogData }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BulkEditModalComponent);
