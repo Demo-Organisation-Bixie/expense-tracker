@@ -2,9 +2,9 @@ name: Tests & Coverage
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, develop]
   pull_request:
-    branches: [master, main]
+    branches: [master, main, develop]
   workflow_dispatch:
 
 # Needed so the coverage-report job can post the percentage summary back onto
